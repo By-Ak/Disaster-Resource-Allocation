@@ -1,0 +1,3 @@
+spacy
+# the other packages extraction needs (torch, transformers, datasets, accelerate, scikit-learn, numpy)
+# are already pinned in the repo-level requirements.txt
