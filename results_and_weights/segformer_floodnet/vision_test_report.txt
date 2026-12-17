@@ -1,0 +1,15 @@
+Best validation mean IoU: 0.566
+TEST mean IoU: 0.518   test pixel accuracy: 0.834
+Test images: 40 (of which flooded: 5)
+
+IoU per class on the test set (nan = class not in the test images):
+  0 background             0.472
+  1 building-flooded       0.364
+  2 building-non-flooded   0.767
+  3 road-flooded           0.234
+  4 road-non-flooded       0.639
+  5 water                  0.673
+  6 tree                   0.647
+  7 vehicle                0.236
+  8 pool                   0.297
+  9 grass                  0.854
