@@ -1,0 +1,60 @@
+[
+  {
+    "location": "Surat, Gujarat",
+    "disaster_types": [
+      "landslide"
+    ],
+    "dead": 57,
+    "injured": 68,
+    "missing": 47,
+    "road_status": "blocked",
+    "supplies_needed": [
+      "boats",
+      "rescue_equipment",
+      "shelter"
+    ],
+    "confidence": 0.88,
+    "level": "high",
+    "reports": 2,
+    "independent_sources": 2,
+    "last_updated": "2026-12-16T06:54:35.966248+00:00"
+  },
+  {
+    "location": "Puri",
+    "disaster_types": [
+      "building_collapse"
+    ],
+    "dead": 19,
+    "injured": 89,
+    "need_rescue": 59,
+    "road_status": "partly",
+    "supplies_needed": [
+      "rescue_equipment"
+    ],
+    "confidence": 0.56,
+    "level": "medium",
+    "reports": 2,
+    "independent_sources": 1,
+    "last_updated": "2026-12-16T06:58:55.966248+00:00"
+  },
+  {
+    "location": "Bhuj, Gujarat",
+    "disaster_types": [
+      "earthquake"
+    ],
+    "dead": 18,
+    "injured": 10,
+    "need_rescue": 55,
+    "road_status": "blocked",
+    "supplies_needed": [
+      "rescue_equipment",
+      "shelter",
+      "water"
+    ],
+    "confidence": 0.56,
+    "level": "medium",
+    "reports": 1,
+    "independent_sources": 1,
+    "last_updated": "2026-12-16T06:53:21.966248+00:00"
+  }
+]
