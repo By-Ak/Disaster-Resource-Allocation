@@ -1,0 +1,19 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    { "name": "Dashboard (Streamlit)", "type": "debugpy", "request": "launch", "module": "streamlit",
+      "args": ["run", "ui/app.py"], "console": "integratedTerminal" },
+    { "name": "Full pipeline: text + photos -> allocation", "type": "debugpy", "request": "launch",
+      "program": "${workspaceFolder}/run_pipeline.py", "console": "integratedTerminal" },
+    { "name": "Full pipeline: text only", "type": "debugpy", "request": "launch",
+      "program": "${workspaceFolder}/run_pipeline.py", "args": ["--photos", "none"], "console": "integratedTerminal" },
+    { "name": "Partner's pipeline (demo photo list)", "type": "debugpy", "request": "launch",
+      "program": "${workspaceFolder}/pipeline/run_pipeline.py", "args": ["pipeline/demo_data/photo_list.csv"], "console": "integratedTerminal" },
+    { "name": "Extraction only: fake news demo", "type": "debugpy", "request": "launch",
+      "program": "${workspaceFolder}/extraction/collect.py", "console": "integratedTerminal" },
+    { "name": "Extraction: sample sentences", "type": "debugpy", "request": "launch",
+      "program": "${workspaceFolder}/extraction/analyzer.py", "console": "integratedTerminal" },
+    { "name": "Extraction: train classifier (fast, CPU)", "type": "debugpy", "request": "launch",
+      "program": "${workspaceFolder}/extraction/train.py", "args": ["--fast"], "console": "integratedTerminal" }
+  ]
+}
