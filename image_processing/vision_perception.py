@@ -1,10 +1,10 @@
 """
-vision_perception.py  -  give it photos, it returns the numbers for each photo (using the weights you trained on Colab).
+vision_perception.py  -  give it photos, it returns the numbers for each photo (using the weights trained on Colab).
 
-Needs, in the same folder:
-    vision_zones.py          (the rules live there, so there is only one copy of the thresholds)
-    segformer_floodnet/      (the unzipped model from Colab)
-Runs on the CPU. Needs torch and transformers installed in disaster-env.
+Expected layout (relative to the repository root):
+    image_processing/vision_zones.py                    the rules that turn a coloured photo into numbers
+    results_and_weights/segformer_floodnet/             the trained model: config.json, model.safetensors, image_settings.json
+Runs on the CPU. Needs torch and transformers (see requirements.txt).
 
 HOW A PHOTO GETS ITS SECTOR NAME
 Write a small table called photos.csv (Excel or Notepad, saved as CSV), one row per photo:
@@ -14,15 +14,19 @@ Write a small table called photos.csv (Excel or Notepad, saved as CSV), one row 
     photos/flood_b.jpg,3
     photos/flood_c.jpg,5
 
-Photos with the same sector end up in the same zone (fusion.py decides which zone a sector is).
+Photo paths are relative to the CSV file's folder. Photos with the same sector end up in the same zone
+(fusion/fusion.py decides which zone a sector is).
 
-Use:
+Use from Python:
     from vision_perception import VisionPerception
     vision = VisionPerception()                        # loads the model once (a few seconds)
     one = vision.analyse("photo.jpg")                  # one photo
     many = vision.analyse_manifest("photos.csv")       # every photo in the table, each with its sector
-    each result has: "numbers" -> damage_extent, road_access, road_visible, confidence, flooded
+    each result has: "numbers"  -> damage_extent, road_access, road_visible, confidence, flooded
                      "metadata" -> {"gps": (lat, lon) or None, "taken_at": text or None}
+
+Use from the command line (one photo, prints the numbers):
+    python image_processing/vision_perception.py path/to/photo.jpg
 
 Limits: the model learned FloodNet-style drone/aerial photos. Ground-level photos will give nonsense.
 """
@@ -32,8 +36,10 @@ from PIL import Image
 import torch
 import vision_zones
 
-# the model folder sits next to this file, whatever folder you start Python from
-vision_zones.MODEL_FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "segformer_floodnet")
+# the trained model sits in results_and_weights/ at the repository root, whatever folder you start Python from
+MODEL_FOLDER = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                             "..", "results_and_weights", "segformer_floodnet"))
+vision_zones.MODEL_FOLDER = MODEL_FOLDER
 
 
 def _to_degrees(dms, reference):
@@ -73,6 +79,11 @@ def read_manifest(manifest_path):
 
 class VisionPerception:
     def __init__(self):
+        if not os.path.exists(os.path.join(MODEL_FOLDER, "image_settings.json")):
+            raise FileNotFoundError(
+                f"Trained vision model not found in:\n  {MODEL_FOLDER}\n"
+                "It must contain config.json, model.safetensors and image_settings.json "
+                "(the folder downloaded from Colab after training).")
         self.device = torch.device("cpu")
         self.model, self.mean, self.std = vision_zones.load_model(self.device)
 
@@ -97,7 +108,7 @@ class VisionPerception:
 if __name__ == "__main__":
     import sys
     if len(sys.argv) != 2:
-        print("usage: python vision_perception.py photo.jpg")
+        print("usage: python image_processing/vision_perception.py path/to/photo.jpg")
         sys.exit(1)
     outcome = VisionPerception().analyse(sys.argv[1])
     numbers = outcome["numbers"]

@@ -2,18 +2,23 @@
 allocator_interface.py  -  start the simulator from the FUSED zone state and let the agents allocate.
 
 Why this file exists: disaster_pz.py normally invents a random disaster in reset(). Here we start the same
-simulator from the numbers that came out of fusion.py (text + photos) instead. disaster_pz.py itself is NOT changed:
-DisasterEnvFromState below is a thin copy of DisasterEnv with one extra option in reset().
+simulator from the numbers that came out of fusion/fusion.py (text + photos) instead. disaster_pz.py itself is NOT
+changed: DisasterEnvFromState below is a thin copy of DisasterEnv with one extra option in reset().
 
-Needs in the same folder: disaster_pz.py, baselines.py, show_allocation.py, mappo_agent.py, fusion.py,
-and the trained agents (noisy.pt or clean.pt). Without the trained file it falls back to the greedy rule.
+Lives in allocation_rl/ next to disaster_pz.py, baselines.py, show_allocation.py and mappo_agent.py.
+It finds fusion/fusion.py by itself. Trained agents (clean.pt / noisy.pt) are passed in as a file path;
+without one it falls back to the greedy rule.
 
 Use:
     from allocator_interface import allocate
-    allocate(fused, model_path="noisy.pt")          # fused = result of fusion.fuse(...)
+    allocate(fused, model_path="results_and_weights/allocator/noisy.pt")      # fused = fusion.fuse(...)
 """
 import os
+import sys
 import numpy as np
+
+# fusion/ is a sibling folder of allocation_rl/
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "fusion"))
 
 from disaster_pz import DisasterEnv, NUM_ZONES, IDLE_ACTION, MAX_STEPS, MAX_WAITING_STEPS_COUNTED
 from baselines import greedy_policy
@@ -74,7 +79,8 @@ def load_policy(model_path):
     if model_path and os.path.exists(model_path):
         from show_allocation import load_trained_policy          # needs torch; reuses your existing loader
         return load_trained_policy(model_path), f"trained agents ({model_path})"
-    print(f"note: trained agents '{model_path}' not found, using the simple greedy rule instead\n")
+    if model_path:
+        print(f"note: trained agents '{model_path}' not found, using the simple greedy rule instead\n")
     return greedy_policy, "simple greedy rule"
 
 
@@ -83,10 +89,9 @@ ROAD_WORDS = {1.0: "open", 0.5: "partly blocked", 0.0: "BLOCKED"}
 
 
 def _where(choice):
-    return "stays idle" if choice == IDLE_ACTION else f"goes to Sector {ZONE_SECTORS[choice]}"
+    return "stays idle" if choice == IDLE_ACTION else f"goes to Sector {', '.join(map(str, ZONE_SECTORS[choice]))}"
 
-
-def allocate(fused, model_path="noisy.pt", perception_noise=0.0, seed=0, verbose=True):
+def allocate(fused, model_path=None, perception_noise=0.0, seed=0, verbose=True):
     """Runs one episode from the fused situation. Step 1 is the allocation for the situation you reported; the later
     steps show how the agents reallocate as the (simulated) world changes.
 
@@ -103,10 +108,10 @@ def allocate(fused, model_path="noisy.pt", perception_noise=0.0, seed=0, verbose
     while env.agents:
         step_number += 1
         # the situation the agents are about to decide on (one entry per sector)
-        situation = [{"sector": ZONE_SECTORS[zone], "damage_extent": round(float(env.damage_extent[zone]), 3),
-                      "trapped": float(env.trapped_people[zone]), "injured": float(env.injured_people[zone]),
-                      "food_need": float(env.food_need[zone]), "road_access": float(env.road_access[zone])}
-                     for zone in range(NUM_ZONES)]
+        situation = [{"sector": ", ".join(map(str, ZONE_SECTORS[zone])), "damage_extent": round(float(env.damage_extent[zone]), 3),
+              "trapped": float(env.trapped_people[zone]), "injured": float(env.injured_people[zone]),
+              "food_need": float(env.food_need[zone]), "road_access": float(env.road_access[zone])}
+             for zone in range(NUM_ZONES)]
         if verbose:
             title = "FIRST ALLOCATION (your reported situation)" if step_number == 1 else "REALLOCATION (world has changed)"
             print(f"\n=== Step {step_number}/{MAX_STEPS}: {title} ===")

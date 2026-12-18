@@ -1,4 +1,22 @@
-disaster-env
-__pycache__
-bert_humaid
-.vscode
+# Python
+__pycache__/
+*.pyc
+disaster-env/
+venv/
+.venv/
+.ipynb_checkpoints/
+.vscode/
+
+# local records written by the pipeline
+logs/
+fused_state.json
+photo_log.csv
+zone_log.csv
+
+
+# secrets - never upload these
+kaggle.json
+.env
+*token*
+*.key
+\
