@@ -37,7 +37,7 @@ def extract_events(posts):
 
 
 def analyse_photos(option, places):
-    """-> list of vision results, each with "sector" = "1".."4" (None if photos are off or unavailable)."""
+    """-> list of vision results, each with "sector" = "1".."8" (None if photos are off or unavailable)."""
     if option == "none":
         return None
     if option in ("demo", "demo-more"):
@@ -54,7 +54,7 @@ def analyse_photos(option, places):
     for path, label in entries:
         sector = zb.sector_number(label, places)
         if sector is None:
-            print(f"photo skipped, sector '{label}' is not 1-{zb.NUM_ZONES}: {os.path.basename(path)}")
+            print(f"photo skipped, sector '{label}' is not 1-{zb.NUM_SECTORS}: {os.path.basename(path)}")
             continue
         if not os.path.exists(path):
             print("photo not found, skipped:", path)

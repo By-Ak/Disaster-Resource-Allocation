@@ -98,7 +98,7 @@ posts = st.session_state.posts + st.session_state.extra
 records = R.analyze_posts(posts, get_analyzer())
 events = R.make_events(records)
 chosen, skipped = zb.select_zone_events(events) if events else ([], [])
-names = zb.sector_labels()                       # ["Sector 1", ..., "Sector 4"]
+names = zb.sector_labels()                       # ["Sector 1", ..., "Sector 8"]
 places = zb.place_names(chosen)                  # information only: where each sector's text came from
 
 # ======================= sidebar, part 2: photos and allocation =======================
@@ -121,7 +121,7 @@ with st.sidebar:
             items += [(os.path.basename(p), open(p, "rb").read(), zb.sector_number(sec) or 1) for p, sec in zb.demo_photos()]
         if more_demo:
             items += [(os.path.basename(p), open(p, "rb").read(), zb.sector_number(sec) or 1) for p, sec in zb.extra_demo_photos()]
-        items += [(u.name, u.getvalue(), 1 + i % zb.NUM_ZONES) for i, u in enumerate(uploads or [])]
+        items += [(u.name, u.getvalue(), 1 + i % zb.NUM_SECTORS) for i, u in enumerate(uploads or [])]
     photo_sector = {}
     if items:
         with st.expander("Which sector is each photo from?", expanded=True):
@@ -290,10 +290,11 @@ with tab_fusion:
     if situation is None:
         st.info("No events or photos to turn into sectors.")
     else:
-        st.markdown(f"The simulator has **{R.NUM_ZONES} zones**, labelled **Sector 1 - Sector {R.NUM_ZONES}** (one sector per "
-                    "zone). The highest-priority events (confidence × people affected) become Sector 1, 2, 3, 4 in "
-                    "that order; the place each came from is shown only for information. For each sector the partner's "
-                    "fusion step combines the **text numbers** with the **photo numbers**:")
+        st.markdown(f"The simulator has **{R.NUM_ZONES} zones** and **{zb.NUM_SECTORS} sectors**. "
+                    "The highest-priority actionable events are assigned to Sectors 1-8 in order of priority. "
+                    "Sectors 1-2 form Zone 1, Sectors 3-4 form Zone 2, Sectors 5-6 form Zone 3, "
+                    "and Sectors 7-8 form Zone 4. The place associated with each sector is shown for context. "
+                    "Fusion combines the **text numbers** and **photo numbers** within each zone:")
         st.dataframe(R.zones_table(situation), hide_index=True)
         for note in situation["notes"]:
             st.warning(note)
@@ -316,7 +317,7 @@ with tab_fusion:
         st.info("**Estimates, not extracted facts:** food/water need (no head-count in text: set to trapped + injured "
                 "when food, water or shelter is requested), urgency (share of 100 people in need), and damage extent "
                 "for sectors without a photo.")
-        with st.expander("The raw table handed to the allocator (8 numbers × 4 sectors)"):
+        with st.expander("The raw table handed to the allocator (8 numbers × 4 zones)"):
             st.dataframe(R.raw_array_table(fused), hide_index=True)
 
 # ======================= allocation =======================
@@ -420,12 +421,13 @@ and — most importantly — whether *independent* sources report the same place
 **Vision** measures each aerial photo: how much of it is flooded, whether roads are open, and how sure the model is.
 Photos are assigned to a **sector** by the photo list (or by you in the sidebar), not read from GPS.
 
-**Sectors**: the simulator has 4 zones, labelled Sector 1 - Sector 4. The 4 highest-priority events become Sector 1-4 in
-order of priority (the Events tab shows which place became which sector).
+**Sectors and zones**: the system has 8 geographical sectors grouped into 4 simulator zones. Sectors 1-2 form Zone 1,
+Sectors 3-4 form Zone 2, Sectors 5-6 form Zone 3, and Sectors 7-8 form Zone 4. Up to 8 highest-priority actionable
+events are assigned to sectors in priority order (the Events tab shows which place became which sector).
 
-**Fusion** (partner's `fusion/fusion.py`) puts text and photo numbers into one table of 8 numbers per sector. Where a
-photo exists it supplies damage and road access; otherwise damage is estimated from casualties and the road comes
-from the text.
+**Fusion** (`fusion/fusion.py`) combines sector-level text and photo information into one row of 8 features per simulator
+zone. Sector-level information is aggregated into its corresponding zone. Where a photo exists it supplies damage and
+road access; otherwise damage may be estimated from casualty counts and road access comes from text when available.
 
 **Allocation**: rescue teams, ambulances and supply trucks choose a zone (or idle) every 15 minutes for 3 hours.
 Blocked roads stop ambulances and trucks (trucks air-drop at reduced speed); waiting makes trapped people more

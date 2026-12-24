@@ -117,8 +117,9 @@ def zones_table(situation):
     for z in situation["fused"]["zones"]:
         has_data = z["text_reports"] or z["photos"]
         rows.append({
-            "Sector": z["label"],
-            "Place (from text)": z["place"],
+            "Zone": z["label"],
+            "Sectors": ", ".join(map(str, z["sectors"])),
+            "Place(s) (from text)": z["place"],
             "Trapped": int(z["trapped"]), "Injured": int(z["injured"]),
             "Deaths (reported)": z["reported_deaths"],
             "Food/water need": int(z["food_need"]),
@@ -130,13 +131,14 @@ def zones_table(situation):
             "Confidence": round(z["confidence"], 2),
             "Text reports": z["text_reports"], "Photos": z["photos"],
             "Flooded (photo)": "-" if z["flooded"] is None else ("yes" if z["flooded"] else "no"),
-        } if has_data else {"Sector": z["label"], "Place (from text)": z["place"], "Confidence": round(z["confidence"], 2)})
+        } if has_data else {"Zone": z["label"], "Sectors": ", ".join(map(str, z["sectors"])),
+                            "Place(s) (from text)": z["place"], "Confidence": round(z["confidence"], 2)})
     return pd.DataFrame(rows).fillna("-").astype(str)       # strings: empty sectors have "-" in numeric columns
 
 
 def raw_array_table(fused):
     df = pd.DataFrame(fused["array"], columns=fused["field_order"])
-    df.insert(0, "sector", [z["label"] for z in fused["zones"]])
+    df.insert(0, "zone", [z["label"] for z in fused["zones"]])
     return df.round(3)
 
 
