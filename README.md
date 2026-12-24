@@ -30,6 +30,22 @@ This changes the geographical grouping only; it does not create eight RL zones o
 3. **Fusion:** text and photo information are combined by sector and then aggregated into the four simulator zones. When a zone has no photo, the root bridge can estimate damage from casualty counts. Food/supply need is also an estimate because reports do not provide a consistent head-count for it.
 4. **Allocation:** trained MAPPO agents or the greedy baseline allocate the available response units across the four zones in the simulator.
 
+### NLP and report understanding
+
+The NLP stage is implemented in `extraction/` and turns unstructured disaster reports into structured records for fusion. It combines rule-based extraction, spaCy location recognition, an optional transformer classifier, and a separate credibility assessment.
+
+- **Information extraction:** `analyzer.py` extracts casualty/rescue/missing-person counts, supply requests, disaster types, road status, and locations. Number and keyword patterns are rule-based; locations are recognized with spaCy's `en_core_web_sm` model.
+- **Optional DistilBERT classifier:** a multi-label disaster-message classifier that supplements the rule-based results. Its labels include disaster relevance, requests, rescue/medical needs, missing people, supply categories, and disaster types. It works as follows:
+  1. `distilbert-base-uncased` is downloaded from Hugging Face.
+  2. `extraction/train.py` fine-tunes it on a Hugging Face dataset.
+  3. The fine-tuned model is saved locally in `extraction/disaster_model/`.
+  4. `analyzer.py` (`DisasterAnalyzer`) loads the saved model if it is available.
+  5. Without the fine-tuned model, rule-based extraction and spaCy NER still work.
+- **Credibility assessment:** `credibility.py` scores reports using source trust, account/content signals, optional model relevance, and corroboration from other reports. It also flags duplicated or uncorroborated reports. The weights are hand-designed heuristics, not a separately trained fake-news detector.
+- **Event aggregation:** `display.py` groups reports by place, combines their extracted details, and prioritizes events using credibility. Counts are taken from trusted reports where possible to reduce the effect of low-credibility reports.
+
+The text pipeline is therefore a hybrid NLP approach: rule-based extraction and spaCy NER are part of the default path, while DistilBERT is an optional enhancement that must be trained and saved before it can be loaded.
+
 ### Features passed to the allocator
 
 The eight values are supplied in this order:
@@ -76,6 +92,16 @@ pip install -r extraction/requirements.txt
 pip install -r ui/requirements.txt
 python -m spacy download en_core_web_sm
 ```
+
+## Train the text classifier (optional)
+
+The fine-tuned DistilBERT model is not included in the repository. To create it, run:
+
+```bash
+python extraction/train.py
+```
+
+The base model and dataset are downloaded from Hugging Face, so an internet connection is needed. The result is saved in `extraction/disaster_model/`. You can skip this step and use the rule-based extraction and spaCy path.
 
 ## Run the project
 
